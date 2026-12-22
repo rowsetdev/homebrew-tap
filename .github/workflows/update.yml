@@ -8,6 +8,11 @@ on:
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild and test the formula even when it is current
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -30,10 +35,12 @@ jobs:
           tag=$(gh api repos/rowsetdev/rowset-studio/releases/latest --jq .tag_name)
           current=$(sed -n 's|.*releases/download/v\([0-9.]*\)/.*|\1|p' Formula/rowset.rb | head -n 1)
           echo "latest $tag, formula $current"
-          if [ "v$current" = "$tag" ]; then exit 0; fi
+          if [ "v$current" = "$tag" ] && [ "${{ inputs.force }}" != "true" ]; then exit 0; fi
           base="https://github.com/rowsetdev/rowset-studio/releases/download/$tag"
           curl -fsSL -o SHA256SUMS "$base/SHA256SUMS"
-          curl -fsSL -o homebrew-formula.sh "https://raw.githubusercontent.com/rowsetdev/rowset-studio/$tag/scripts/homebrew-formula.sh"
+          # Releases before the script existed (0.1.17) use the one on main.
+          curl -fsSL -o homebrew-formula.sh "https://raw.githubusercontent.com/rowsetdev/rowset-studio/$tag/scripts/homebrew-formula.sh" ||
+            curl -fsSL -o homebrew-formula.sh "https://raw.githubusercontent.com/rowsetdev/rowset-studio/main/scripts/homebrew-formula.sh"
           sh homebrew-formula.sh "$tag" SHA256SUMS > rowset.rb
           echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
       - if: steps.release.outputs.version != ''
@@ -64,5 +71,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Formula/rowset.rb
+          if git diff --cached --quiet; then echo "Formula/rowset.rb is unchanged"; exit 0; fi
           git commit -m "rowset ${{ needs.check.outputs.version }}"
           git push origin HEAD:main
