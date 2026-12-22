@@ -1,0 +1,31 @@
+name: Formula
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: Homebrew/actions/setup-homebrew@main
+      - name: Tap this checkout
+        run: |
+          brew tap rowsetdev/tap "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
+          cd "$(brew --repository rowsetdev/tap)"
+          git fetch -q origin "$GITHUB_SHA"
+          git checkout -q "$GITHUB_SHA"
+      - run: brew trust --tap rowsetdev/tap || true
+      - run: brew audit --strict --online rowsetdev/tap/rowset
+      - run: brew install rowsetdev/tap/rowset
+      - run: brew test rowsetdev/tap/rowset
+      - run: brew uninstall rowset
