@@ -1,10 +1,18 @@
 name: Formula
 
+# Installs, tests and uninstalls the formula on every supported platform.
+# update.yml calls it with a newly generated formula before publishing it.
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      formula-artifact:
+        description: Artifact holding a rowset.rb to test instead of Formula/rowset.rb
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -17,15 +25,22 @@ jobs:
         os: [macos-latest, macos-15-intel, ubuntu-latest, ubuntu-24.04-arm]
     runs-on: ${{ matrix.os }}
     steps:
+      - uses: actions/checkout@v4
+      - if: inputs.formula-artifact != ''
+        uses: actions/download-artifact@v4
+        with:
+          name: ${{ inputs.formula-artifact }}
+          path: Formula
       - uses: Homebrew/actions/setup-homebrew@main
       - name: Tap this checkout
         run: |
-          brew tap rowsetdev/tap "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
-          cd "$(brew --repository rowsetdev/tap)"
-          git fetch -q origin "$GITHUB_SHA"
-          git checkout -q "$GITHUB_SHA"
-      - run: brew trust --tap rowsetdev/tap || true
+          tap="$(brew --repository)/Library/Taps/rowsetdev/homebrew-tap"
+          rm -rf "$tap"
+          mkdir -p "$(dirname "$tap")"
+          ln -s "$GITHUB_WORKSPACE" "$tap"
+          brew trust --tap rowsetdev/tap
       - run: brew audit --strict --online rowsetdev/tap/rowset
       - run: brew install rowsetdev/tap/rowset
       - run: brew test rowsetdev/tap/rowset
+      - run: rowset --version
       - run: brew uninstall rowset
