@@ -12,23 +12,23 @@ class Rowset < Formula
 
   on_macos do
     on_arm do
-      url "https://github.com/rowsetdev/rowset-studio/releases/download/v0.1.19/rowset-studio-darwin-arm64.tar.gz"
-      sha256 "39b589adff99189b90e1a72542d80d1f8fc327f29a027fed697d09cefb8f72d1"
+      url "https://github.com/rowsetdev/rowset-studio/releases/download/v0.1.20/rowset-studio-darwin-arm64.tar.gz"
+      sha256 "cb88602d931d9db459b6e1e04cce9f4d22f318c6954c7cd7cd315862560261db"
     end
     on_intel do
-      url "https://github.com/rowsetdev/rowset-studio/releases/download/v0.1.19/rowset-studio-darwin-amd64.tar.gz"
-      sha256 "74ee99add0aa778d5d91288430212492dc328b8208044583417177b624b3c9d1"
+      url "https://github.com/rowsetdev/rowset-studio/releases/download/v0.1.20/rowset-studio-darwin-amd64.tar.gz"
+      sha256 "629db4f90da964b72940802f19555cf4fb3f3fa9d24dad37c820af2003c1d996"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/rowsetdev/rowset-studio/releases/download/v0.1.19/rowset-studio-linux-arm64.tar.gz"
-      sha256 "93a68aaa4f252b9a47f92da30a93708387f1b71efcb1a2be5647ef696ad29163"
+      url "https://github.com/rowsetdev/rowset-studio/releases/download/v0.1.20/rowset-studio-linux-arm64.tar.gz"
+      sha256 "ccd77009c660542c8d34874abe2c2c449703a82fea3486b36659a542459f2c44"
     end
     on_intel do
-      url "https://github.com/rowsetdev/rowset-studio/releases/download/v0.1.19/rowset-studio-linux-amd64.tar.gz"
-      sha256 "c308f6414ea09e2ab0d8f22e3a74197a38c240c9916619bf59a06692749eda02"
+      url "https://github.com/rowsetdev/rowset-studio/releases/download/v0.1.20/rowset-studio-linux-amd64.tar.gz"
+      sha256 "624affe754ef2ba01115489e1e55ea02f96deb138e32d49ab79ece30410b8812"
     end
   end
 
